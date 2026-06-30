@@ -10,21 +10,44 @@ import java.util.Optional;
 
 @Service
 public class AuthService {
+
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public AuthService(
+            UserRepository userRepository,
+            PasswordEncoder passwordEncoder
+    ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
-    public Optional<SessionUser> authenticate(String email, String rawPassword) {
+    public Optional<SessionUser> authenticate(
+            String email,
+            String rawPassword
+    ) {
         if (email == null || rawPassword == null) {
             return Optional.empty();
         }
-        return userRepository.findByEmail(email.trim())
+
+        String cleanEmail = email.trim().toLowerCase();
+        String cleanPassword = rawPassword.trim();
+
+        if (cleanEmail.isEmpty() || cleanPassword.isEmpty()) {
+            return Optional.empty();
+        }
+
+        return userRepository.findByEmail(cleanEmail)
                 .filter(UserAccount::isActive)
-                .filter(user -> passwordEncoder.matches(rawPassword, user.getPasswordHash()))
-                .map(user -> new SessionUser(user.getId(), user.getFullName(), user.getEmail(), user.getRoleName()));
+                .filter(user -> passwordEncoder.matches(
+                        cleanPassword,
+                        user.getPasswordHash()
+                ))
+                .map(user -> new SessionUser(
+                        user.getId(),
+                        user.getFullName(),
+                        user.getEmail(),
+                        user.getRoleName()
+                ));
     }
 }
