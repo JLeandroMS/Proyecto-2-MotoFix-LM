@@ -1,0 +1,11 @@
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<c:set var="pageTitle" value="Repuestos"/>
+<%@ include file="../fragments/header.jspf" %>
+<div class="page-heading"><div><h1>Repuestos</h1><p>Inventario y precios de los repuestos.</p></div><c:if test="${currentUser.admin}"><a class="btn btn-primary" href="<c:url value='/parts/new'/>">+ Nuevo repuesto</a></c:if></div>
+<form class="search-bar" method="get"><input type="search" name="search" value="<c:out value='${search}'/>" placeholder="Buscar por código, nombre o descripción"><button class="btn btn-secondary" type="submit">Buscar</button><a class="btn btn-ghost" href="<c:url value='/parts'/>">Limpiar</a></form>
+<div class="panel"><div class="table-wrap"><table><thead><tr><th>Código</th><th>Repuesto</th><th>Inventario</th><th>Mínimo</th><th>Precio</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+<c:forEach items="${parts}" var="part"><tr class="${part.lowStock ? 'row-warning' : ''}"><td class="code"><c:out value="${part.code}"/></td><td><c:out value="${part.name}"/></td><td><strong><c:out value="${part.stock}"/></strong><c:if test="${part.lowStock}"><span class="inline-warning">Bajo</span></c:if></td><td><c:out value="${part.minimumStock}"/></td><td><fmt:formatNumber value="${part.unitPrice}" type="currency" currencySymbol="₡"/></td><td><span class="status ${part.active ? 'status-active' : 'status-inactive'}"><c:out value="${part.active ? 'Activo' : 'Inactivo'}"/></span></td><td class="actions"><a href="<c:url value='/parts/${part.id}'/>">Ver</a><c:if test="${currentUser.admin}"><a href="<c:url value='/parts/${part.id}/edit'/>">Editar</a><form action="<c:url value='/parts/${part.id}/toggle'/>" method="post" data-confirm="¿Cambiar el estado de este repuesto?"><button class="link-button" type="submit"><c:out value="${part.active ? 'Desactivar' : 'Activar'}"/></button></form></c:if></td></tr></c:forEach>
+<c:if test="${empty parts}"><tr><td colspan="7" class="empty-state">No se encontraron repuestos.</td></tr></c:if></tbody></table></div></div>
+<%@ include file="../fragments/footer.jspf" %>

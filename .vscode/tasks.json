@@ -1,0 +1,19 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "MotoFix: compilar y probar",
+      "type": "shell",
+      "command": ".\\mvnw.cmd clean test",
+      "group": "build",
+      "problemMatcher": ["$javac"]
+    },
+    {
+      "label": "MotoFix: ejecutar",
+      "type": "shell",
+      "command": ".\\mvnw.cmd spring-boot:run",
+      "isBackground": true,
+      "problemMatcher": []
+    }
+  ]
+}
